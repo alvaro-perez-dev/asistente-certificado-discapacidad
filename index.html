@@ -145,6 +145,7 @@
     .header-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       flex-shrink: 0;
     }
@@ -185,10 +186,6 @@
       width: 14px;
       height: 14px;
       flex-shrink: 0;
-    }
-
-    .header-panel-link {
-      text-decoration: none;
     }
 
     /* Interruptor Modo Glosas (LSC) */
@@ -854,16 +851,95 @@
       cursor: not-allowed;
     }
 
-    /* Chips de preguntas rápidas (naranja claro accesible) */
+    /* Contenedor de acciones rápidas y acordeón de preguntas frecuentes */
     .quick-replies {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 8px 14px 6px;
+      background-color: var(--wa-input-bar);
+      border-top: 1px solid rgba(11, 20, 26, 0.08);
+    }
+
+    .quick-replies-priority {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 14px 6px;
-      background-color: var(--wa-input-bar);
-      border-top: 1px solid rgba(11, 20, 26, 0.08);
+    }
+
+    .faq-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: #FFFFFF;
+      color: #5C2D0C;
+      border: 1.5px solid #F4A261;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(92, 45, 12, 0.08);
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+    }
+
+    .faq-toggle-btn:hover,
+    .faq-toggle-btn:focus-visible {
+      background-color: #FFE5CC;
+      border-color: #d97e38;
+      outline: 2px solid #5C2D0C;
+      outline-offset: 1px;
+    }
+
+    .faq-toggle-btn[aria-expanded="true"] {
+      background-color: #FFE5CC;
+      border-color: #d97e38;
+    }
+
+    .faq-toggle-btn:active {
+      transform: scale(0.97);
+    }
+
+    .faq-chevron {
+      display: inline-block;
+      font-size: 0.78rem;
+      line-height: 1;
+      transition: transform 0.24s ease;
+    }
+
+    .faq-toggle-btn[aria-expanded="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-accordion-panel {
+      width: 100%;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      visibility: hidden;
+      transition: max-height 0.28s ease, opacity 0.22s ease, visibility 0.28s ease;
+    }
+
+    .faq-accordion-panel.open {
+      max-height: 360px;
+      opacity: 1;
+      visibility: visible;
+      overflow-y: auto;
+    }
+
+    .faq-accordion-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 2px 3px;
     }
 
     .quick-reply-btn {
@@ -1507,6 +1583,62 @@
         height: 42px;
       }
     }
+
+    /* Ajustes específicos para celular vertical */
+    @media (max-width: 600px) {
+      .chat-header {
+        padding: 10px 12px;
+        gap: 8px;
+        overflow-x: hidden;
+      }
+
+      .header-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .glosas-control {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 12px;
+      }
+
+      .glosas-label {
+        font-size: 0.82rem;
+        white-space: normal;
+      }
+
+      .clear-chat-btn {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+      }
+
+      .quick-replies {
+        padding: 8px 10px 6px;
+      }
+
+      .quick-replies-priority {
+        gap: 6px;
+      }
+
+      .faq-toggle-btn,
+      .quick-reply-btn {
+        padding: 7px 11px;
+        font-size: 0.79rem;
+      }
+
+      .faq-accordion-panel.open {
+        max-height: 45dvh;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1559,18 +1691,6 @@
           </svg>
           <span>Limpiar chat</span>
         </button>
-
-        <a
-          href="panel.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="clear-chat-btn header-panel-link"
-          title="Abrir panel de estadísticas y citas"
-          aria-label="Abrir panel de estadísticas y citas en nueva pestaña"
-        >
-          <span aria-hidden="true">📊</span>
-          <span>Panel</span>
-        </a>
       </div>
     </header>
 
@@ -1669,19 +1789,42 @@
       </div>
     </div>
 
-    <div class="quick-replies" id="quick-replies" role="group" aria-label="Preguntas rápidas">
-      <button type="button" class="quick-reply-btn" data-pregunta="¿Qué es?">¿Qué es?</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="Requisitos">Requisitos</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="Paso a paso">Paso a paso</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="Costo y tiempos">Costo y tiempos</button>
-      <button type="button" class="quick-reply-btn" data-accion="selector-discapacidad" data-pregunta="¿Cuál es mi discapacidad?">¿Cuál es mi discapacidad?</button>
-      <button type="button" class="quick-reply-btn quick-reply-btn--blue" data-accion="cita-interprete">Cita intérprete LSC</button>
-      <button type="button" class="quick-reply-btn quick-reply-btn--legal" data-pregunta="Información importante y normativa legal vigente del Certificado de Discapacidad en Colombia">⚖️ Información importante</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="¿Falta un documento?">¿Falta un documento?</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="¿Cómo pido la cita?">¿Cómo pido la cita?</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="Vigencia del certificado">Vigencia del certificado</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="¿Dónde radicar?">¿Dónde radicar?</button>
-      <button type="button" class="quick-reply-btn" data-pregunta="Apoyos y ajustes razonables">Apoyos y ajustes razonables</button>
+    <div class="quick-replies" id="quick-replies" role="region" aria-label="Acciones rápidas y preguntas frecuentes">
+      <div class="quick-replies-priority" role="group" aria-label="Acciones prioritarias">
+        <button type="button" class="quick-reply-btn quick-reply-btn--blue" data-accion="cita-interprete">Cita intérprete LSC</button>
+        <button type="button" class="quick-reply-btn quick-reply-btn--legal" data-pregunta="Información importante y normativa legal vigente del Certificado de Discapacidad en Colombia">⚖️ Información importante</button>
+        <button
+          type="button"
+          class="faq-toggle-btn"
+          id="faq-toggle-btn"
+          aria-expanded="false"
+          aria-controls="faq-accordion-panel"
+        >
+          <span>Preguntas frecuentes</span>
+          <span class="faq-chevron" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div
+        class="faq-accordion-panel"
+        id="faq-accordion-panel"
+        role="group"
+        aria-label="Preguntas frecuentes"
+        aria-hidden="true"
+      >
+        <div class="faq-accordion-inner">
+          <button type="button" class="quick-reply-btn" data-pregunta="¿Qué es?">¿Qué es?</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="Requisitos">Requisitos</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="Paso a paso">Paso a paso</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="Costo y tiempos">Costo y tiempos</button>
+          <button type="button" class="quick-reply-btn" data-accion="selector-discapacidad" data-pregunta="¿Cuál es mi discapacidad?">¿Cuál es mi discapacidad?</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="¿Falta un documento?">¿Falta un documento?</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="¿Cómo pido la cita?">¿Cómo pido la cita?</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="Vigencia del certificado">Vigencia del certificado</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="¿Dónde radicar?">¿Dónde radicar?</button>
+          <button type="button" class="quick-reply-btn" data-pregunta="Apoyos y ajustes razonables">Apoyos y ajustes razonables</button>
+        </div>
+      </div>
     </div>
 
     <p class="chat-privacy-note" role="note">
@@ -1844,6 +1987,8 @@
     const statusText = document.getElementById("status-text");
     const suggestions = document.getElementById("suggestions");
     const quickReplies = document.getElementById("quick-replies");
+    const faqToggleBtn = document.getElementById("faq-toggle-btn");
+    const faqAccordionPanel = document.getElementById("faq-accordion-panel");
     const clearChatBtn = document.getElementById("clear-chat-btn");
     const welcomeTime = document.getElementById("welcome-time");
     const citaModal = document.getElementById("cita-modal");
@@ -2376,11 +2521,26 @@
       enviarMensaje(`Mi discapacidad es ${categoria}, ¿qué debo tener en cuenta para el certificado?`);
     }
 
+    function cerrarFaqAccordion() {
+      if (!faqToggleBtn || !faqAccordionPanel) return;
+      faqToggleBtn.setAttribute("aria-expanded", "false");
+      faqAccordionPanel.classList.remove("open");
+      faqAccordionPanel.setAttribute("aria-hidden", "true");
+    }
+
+    function alternarFaqAccordion() {
+      if (!faqToggleBtn || !faqAccordionPanel) return;
+      const abierto = faqAccordionPanel.classList.toggle("open");
+      faqToggleBtn.setAttribute("aria-expanded", String(abierto));
+      faqAccordionPanel.setAttribute("aria-hidden", String(!abierto));
+    }
+
     function limpiarChat() {
       if (enviando) return;
       detenerLecturaVoz();
       ocultarEscribiendo();
       cerrarPanelDiscapacidad();
+      cerrarFaqAccordion();
       historial = [];
       const filas = chatMessages.querySelectorAll(".message-row");
       filas.forEach((fila, indice) => {
@@ -2461,6 +2621,7 @@
       if (suggestions) {
         suggestions.style.display = "none";
       }
+      cerrarFaqAccordion();
 
       agregarMensaje(textoUsuario, "user");
       userInput.value = "";
@@ -2578,6 +2739,10 @@
       });
     }
 
+    if (faqToggleBtn) {
+      faqToggleBtn.addEventListener("click", alternarFaqAccordion);
+    }
+
     if (quickReplies) {
       quickReplies.addEventListener("click", (event) => {
         const boton = event.target.closest(".quick-reply-btn");
@@ -2585,10 +2750,12 @@
         const accion = boton.getAttribute("data-accion");
         if (accion === "cita-interprete") {
           cerrarPanelDiscapacidad();
+          cerrarFaqAccordion();
           abrirModalCita();
           return;
         }
         if (accion === "selector-discapacidad") {
+          cerrarFaqAccordion();
           abrirPanelDiscapacidad();
           const preguntaDiscapacidad = boton.getAttribute("data-pregunta");
           if (preguntaDiscapacidad) {
