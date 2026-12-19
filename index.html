@@ -572,6 +572,26 @@
       border-top-left-radius: 2px;
     }
 
+    .message-row.bot:not(.error) .bubble {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.84) 0%,
+        rgba(235, 249, 243, 0.78) 100%
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 130, 100, 0.25);
+      border-left: 3px solid rgba(0, 128, 105, 0.55);
+      border-radius: 14px;
+      border-top-left-radius: 3px;
+      color: var(--wa-text);
+      padding: 10px 14px 8px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 6px 20px rgba(0, 90, 70, 0.1),
+        0 1px 3px rgba(11, 20, 26, 0.08);
+    }
+
     .message-row.error .bubble {
       background-color: var(--wa-bubble-error);
       border: 1px solid var(--wa-error-border);

@@ -370,6 +370,7 @@ def inicio():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.route("/panel")
 @app.get("/panel.html")
 def panel():
     """Sirve el panel administrativo de estadísticas y citas."""
