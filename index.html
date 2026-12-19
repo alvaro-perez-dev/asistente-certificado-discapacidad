@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistente Certificado de Discapacidad</title>
+  <style>
+    :root {
+      --wa-header: #008069;
+      --wa-header-dark: #006a57;
+      --wa-bg-outer: #d9dbd5;
+      --wa-bg-top: #00a884;
+      --wa-chat-bg: #efeae2;
+      --wa-bubble-out: #d9fdd3;
+      --wa-bubble-in: #ffffff;
+      --wa-bubble-error: #fff3f2;
+      --wa-error-border: #f5c2c0;
+      --wa-error-text: #842029;
+      --wa-text: #111b21;
+      --wa-text-muted: #667781;
+      --wa-input-bar: #f0f2f5;
+      --wa-send: #00a884;
+      --wa-send-hover: #008f72;
+      --wa-toggle-off: rgba(255, 255, 255, 0.3);
+      --wa-toggle-on: #25d366;
+      --wa-badge-lsc-bg: #fff8e1;
+      --wa-badge-lsc-text: #7a4f01;
+      --wa-badge-lsc-border: #ffe082;
+      --wa-shadow: 0 1px 1px rgba(11, 20, 26, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--wa-text);
+      background-color: var(--wa-bg-outer);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-image: linear-gradient(
+        to bottom,
+        var(--wa-bg-top) 0,
+        var(--wa-bg-top) 128px,
+        var(--wa-bg-outer) 128px,
+        var(--wa-bg-outer) 100%
+      );
+      padding: 16px;
+    }
+
+    .chat-app {
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--wa-chat-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(11, 20, 26, 0.18);
+    }
+
+    /* Barra superior */
+    .chat-header {
+      background-color: var(--wa-header);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+      z-index: 2;
+    }
+
+    .assistant-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      color: var(--wa-header);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .avatar svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .assistant-text {
+      min-width: 0;
+    }
+
+    .assistant-name {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .assistant-status {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #7df7a6;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Controles de la barra superior */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .clear-chat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .clear-chat-btn:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .clear-chat-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .clear-chat-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .clear-chat-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .header-panel-link {
+      text-decoration: none;
+    }
+
+    /* Interruptor Modo Glosas (LSC) */
+    .glosas-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--wa-header-dark);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .glosas-control:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .glosas-control.activo {
+      background-color: #0b5d3b;
+      border-color: #7df7a6;
+      box-shadow: 0 0 0 2px rgba(125, 247, 166, 0.25);
+    }
+
+    .glosas-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--wa-toggle-off);
+      border-radius: 999px;
+      transition: background-color 0.22s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.22s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--wa-toggle-on);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* Banner informativo de Modo Glosas */
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--wa-badge-lsc-bg);
+      color: var(--wa-badge-lsc-text);
+      border-bottom: 1px solid var(--wa-badge-lsc-border);
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .mode-banner.visible {
+      display: flex;
+    }
+
+    /* Recuadro de intérprete LSC (vidrio esmerilado / glassmorphism) */
+    .lsc-interpreter-wrap {
+      display: none;
+      padding: 10px 16px 6px;
+      background-color: var(--wa-chat-bg);
+      background-image:
+        radial-gradient(circle at 15% 50%, rgba(0, 137, 123, 0.14), transparent 55%),
+        radial-gradient(circle at 85% 40%, rgba(0, 168, 132, 0.12), transparent 50%),
+        radial-gradient(rgba(11, 20, 26, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, 24px 24px;
+      border-bottom: 1px solid rgba(0, 137, 123, 0.12);
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .lsc-interpreter-wrap.visible {
+      display: block;
+    }
+
+    .lsc-interpreter-wrap.animado {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lsc-interpreter-glass {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 137, 123, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 77, 64, 0.12);
+      border-radius: 16px;
+      transition: all 0.28s ease;
+    }
+
+    .lsc-expand-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(0, 137, 123, 0.35);
+      color: #004D40;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 77, 64, 0.1);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .lsc-expand-btn:hover,
+    .lsc-expand-btn:focus-visible {
+      background-color: #E0F2F1;
+      border-color: #00695C;
+      outline: 2px solid #004D40;
+      outline-offset: 1px;
+    }
+
+    .lsc-expand-btn:active {
+      transform: scale(0.97);
+    }
+
+    .lsc-video-slot {
+      width: 220px;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(224, 242, 241, 0.9), rgba(178, 223, 219, 0.72));
+      border: 1px dashed rgba(0, 137, 123, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      text-align: center;
+      color: #004D40;
+      transition: width 0.28s ease, min-height 0.28s ease;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-interpreter-glass {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-interpreter-info {
+      order: 1;
+      padding-right: 92px;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-video-slot {
+      order: 2;
+      width: 100%;
+      min-height: 280px;
+      aspect-ratio: 16 / 9;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-play-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-play-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .lsc-interpreter-wrap.expandido .lsc-video-placeholder-text {
+      font-size: 0.85rem;
+    }
+
+    .lsc-play-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(0, 137, 123, 0.16);
+      border: 1px solid rgba(0, 137, 123, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #004D40;
+      flex-shrink: 0;
+    }
+
+    .lsc-play-icon svg {
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+    }
+
+    .lsc-video-placeholder-text {
+      font-size: 0.72rem;
+      line-height: 1.3;
+      font-weight: 500;
+      color: #004D40;
+    }
+
+    .lsc-interpreter-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      padding-right: 88px;
+    }
+
+    .lsc-interpreter-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: rgba(224, 242, 241, 0.9);
+      border: 1px solid rgba(0, 137, 123, 0.32);
+      color: #004D40;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .lsc-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #00897B;
+      flex-shrink: 0;
+    }
+
+    .lsc-interpreter-desc {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: #004D40;
+    }
+
+    .lsc-interpreter-note {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: #2f5e57;
+      font-style: italic;
+    }
+
+    /* Área de mensajes */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+      background-color: var(--wa-chat-bg);
+      background-image:
+        radial-gradient(rgba(11, 20, 26, 0.045) 1px, transparent 1px),
+        radial-gradient(rgba(11, 20, 26, 0.03) 1px, transparent 1px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background-color: rgba(11, 20, 26, 0.2);
+      border-radius: 999px;
+    }
+
+    .day-divider {
+      align-self: center;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: var(--wa-text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 8px;
+      box-shadow: var(--wa-shadow);
+      margin-bottom: 6px;
+    }
+
+    .message-row {
+      display: flex;
+      width: 100%;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.bot {
+      justify-content: flex-start;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bubble {
+      position: relative;
+      max-width: min(78%, 560px);
+      padding: 8px 12px 7px;
+      border-radius: 10px;
+      box-shadow: var(--wa-shadow);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .message-row.user .bubble {
+      background-color: var(--wa-bubble-out);
+      border-top-right-radius: 2px;
+    }
+
+    .message-row.bot .bubble {
+      background-color: var(--wa-bubble-in);
+      border-top-left-radius: 2px;
+    }
+
+    .message-row.error .bubble {
+      background-color: var(--wa-bubble-error);
+      border: 1px solid var(--wa-error-border);
+      color: var(--wa-error-text);
+    }
+
+    .bubble-tag {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--wa-badge-lsc-bg);
+      color: var(--wa-badge-lsc-text);
+      border: 1px solid var(--wa-badge-lsc-border);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .bubble-text p {
+      margin-bottom: 6px;
+    }
+
+    .bubble-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble-text ul {
+      margin: 4px 0 6px 18px;
+      padding: 0;
+    }
+
+    .bubble-text ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble-text li {
+      margin-bottom: 3px;
+    }
+
+    .bubble-text code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.85em;
+      background-color: rgba(0, 0, 0, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .bubble-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.69rem;
+      color: var(--wa-text-muted);
+    }
+
+    .speak-btn {
+      margin-right: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #d5e2df;
+      background-color: #f4f8f7;
+      color: var(--wa-header);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .speak-btn:hover,
+    .speak-btn:focus-visible {
+      background-color: #e0f2f1;
+      border-color: #00897B;
+      outline: none;
+    }
+
+    .speak-btn.leyendo {
+      background-color: #FFE5CC;
+      border-color: #F4A261;
+      color: #5C2D0C;
+    }
+
+    .chat-privacy-note {
+      background-color: var(--wa-input-bar);
+      color: var(--wa-text-muted);
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 2px 14px 4px;
+      line-height: 1.3;
+    }
+
+    .modal-privacy {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: var(--wa-text-muted);
+    }
+
+    .message-row.error .bubble-meta {
+      color: #a54850;
+    }
+
+    .ticks {
+      color: #53bdeb;
+      font-size: 0.78rem;
+      line-height: 1;
+      letter-spacing: -2px;
+      margin-right: 1px;
+    }
+
+    /* Indicador "Escribiendo..." */
+    .typing-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--wa-bubble-in);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-top-left-radius: 2px;
+      box-shadow: var(--wa-shadow);
+      color: var(--wa-text-muted);
+      font-size: 0.88rem;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #8696a0;
+      animation: bounce 1.3s infinite ease-in-out both;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% {
+        transform: scale(0.7);
+        opacity: 0.5;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Preguntas sugeridas */
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 6px;
+      max-width: 600px;
+    }
+
+    .suggestion-btn {
+      background-color: #ffffff;
+      color: var(--wa-header);
+      border: 1px solid #cce7df;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 1px 1px rgba(11, 20, 26, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .suggestion-btn:hover {
+      background-color: #e7f8f3;
+      border-color: var(--wa-header);
+    }
+
+    .suggestion-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Panel selector de categoría de discapacidad */
+    .discapacidad-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: #fff6ed;
+      border-top: 1px solid #f4a261;
+    }
+
+    .discapacidad-panel.visible {
+      display: flex;
+    }
+
+    .discapacidad-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .discapacidad-panel-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #5C2D0C;
+    }
+
+    .discapacidad-panel-close {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #5C2D0C;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .discapacidad-panel-close:hover,
+    .discapacidad-panel-close:focus-visible {
+      background-color: #FFD1A3;
+      border-color: #F4A261;
+      outline: none;
+    }
+
+    .discapacidad-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .categoria-btn {
+      background-color: #E0F2F1;
+      color: #004D40;
+      border: 1px solid #00897B;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 77, 64, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .categoria-btn:hover:not(:disabled),
+    .categoria-btn:focus-visible:not(:disabled) {
+      background-color: #B2DFDB;
+      border-color: #00695C;
+      outline: 2px solid #004D40;
+      outline-offset: 1px;
+    }
+
+    .categoria-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .categoria-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Chips de preguntas rápidas (naranja claro accesible) */
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px 6px;
+      background-color: var(--wa-input-bar);
+      border-top: 1px solid rgba(11, 20, 26, 0.08);
+    }
+
+    .quick-reply-btn {
+      background-color: #FFE5CC;
+      color: #5C2D0C;
+      border: 1.5px solid #F4A261;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(92, 45, 12, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .quick-reply-btn:hover:not(:disabled),
+    .quick-reply-btn:focus-visible:not(:disabled) {
+      background-color: #FFD1A3;
+      border-color: #d97e38;
+      outline: 2px solid #5C2D0C;
+      outline-offset: 1px;
+    }
+
+    .quick-reply-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .quick-reply-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .quick-reply-btn--blue {
+      background-color: #2563EB;
+      border: 1px solid #1D4ED8;
+      color: #FFFFFF;
+    }
+
+    .quick-reply-btn--blue:hover:not(:disabled),
+    .quick-reply-btn--blue:focus-visible:not(:disabled) {
+      background-color: #1D4ED8;
+      border-color: #1D4ED8;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
+      outline: 2px solid #1E3A8A;
+      outline-offset: 1px;
+    }
+
+    .quick-reply-btn--legal {
+      background-color: #FEF3C7;
+      border: 1px solid #D97706;
+      color: #92400E;
+    }
+
+    .quick-reply-btn--legal:hover:not(:disabled),
+    .quick-reply-btn--legal:focus-visible:not(:disabled) {
+      background-color: #FDE68A;
+      border-color: #B45309;
+      outline: 2px solid #92400E;
+      outline-offset: 1px;
+    }
+
+    /* Barra inferior de entrada */
+    .chat-input-bar {
+      background-color: var(--wa-input-bar);
+      padding: 6px 14px 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      background-color: #ffffff;
+      border-radius: 22px;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 1px rgba(11, 20, 26, 0.06);
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: rgba(0, 168, 132, 0.45);
+    }
+
+    .chat-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: var(--wa-text);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .chat-input::placeholder {
+      color: var(--wa-text-muted);
+    }
+
+    .send-button {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background-color: var(--wa-send);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
+    }
+
+    .send-button:hover:not(:disabled) {
+      background-color: var(--wa-send-hover);
+    }
+
+    .send-button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .send-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .send-button svg {
+      width: 20px;
+      height: 20px;
+      margin-left: 2px;
+    }
+
+    /* Modal Cita intérprete LSC */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(11, 20, 26, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      background-color: #ffffff;
+      border-radius: 14px;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(11, 20, 26, 0.28);
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    .modal-header {
+      background-color: var(--wa-header);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .modal-close:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .modal-form {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-note {
+      background-color: var(--wa-badge-lsc-bg);
+      color: var(--wa-badge-lsc-text);
+      border: 1px solid var(--wa-badge-lsc-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--wa-text);
+    }
+
+    .form-field input {
+      width: 100%;
+      border: 1px solid #cfd6dc;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--wa-text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-field input:focus {
+      border-color: var(--wa-send);
+      box-shadow: 0 0 0 2px rgba(0, 168, 132, 0.18);
+    }
+
+    /* Calendario visual propio (Glassmorphism + domingos y festivos en rojo) */
+    .calendar-picker {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 137, 123, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 77, 64, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .calendar-month-label {
+      flex: 1;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #004D40;
+      text-transform: capitalize;
+    }
+
+    .calendar-nav-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(0, 137, 123, 0.28);
+      border-radius: 50%;
+      background: rgba(224, 242, 241, 0.65);
+      color: #004D40;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .calendar-nav-btn:hover,
+    .calendar-nav-btn:focus-visible {
+      background: rgba(178, 223, 219, 0.9);
+      border-color: #00695C;
+      box-shadow: 0 3px 10px rgba(0, 77, 64, 0.14);
+      outline: 2px solid #004D40;
+      outline-offset: 1px;
+    }
+
+    .calendar-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      background: rgba(224, 242, 241, 0.85);
+      border-radius: 10px;
+      padding: 7px 4px;
+    }
+
+    .calendar-weekdays span {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #004D40;
+      letter-spacing: 0.02em;
+    }
+
+    .calendar-weekdays span.is-sunday {
+      color: #B91C1C;
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calendar-day {
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background-color: rgba(255, 255, 255, 0.65);
+      color: var(--wa-text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+    }
+
+    .calendar-day:hover:not(:disabled) {
+      background: rgba(0, 137, 123, 0.12);
+      border-color: rgba(0, 137, 123, 0.28);
+    }
+
+    .calendar-day:focus-visible:not(:disabled) {
+      outline: 2px solid #004D40;
+      outline-offset: 1px;
+    }
+
+    .calendar-day.is-selected {
+      background-color: #00897B;
+      border-color: #00695C;
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 137, 123, 0.35);
+    }
+
+    .calendar-day.is-selected:hover:not(:disabled) {
+      background-color: #00695C;
+      color: #FFFFFF;
+    }
+
+    .calendar-day.is-holiday {
+      background-color: #FEE2E2;
+      border: 1px solid rgba(185, 28, 28, 0.2);
+      color: #B91C1C;
+      cursor: not-allowed;
+    }
+
+    .calendar-day.is-blocked {
+      background-color: rgba(241, 245, 249, 0.65);
+      border-color: transparent;
+      color: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    .calendar-day-empty {
+      min-height: 38px;
+    }
+
+    .calendar-selected-text {
+      font-size: 0.81rem;
+      color: #004D40;
+      font-weight: 600;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 16px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 137, 123, 0.14);
+      font-size: 0.74rem;
+      color: var(--wa-text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .legend-swatch--holiday {
+      background-color: #FEE2E2;
+      border: 1px solid rgba(185, 28, 28, 0.25);
+    }
+
+    .legend-swatch--selected {
+      background-color: #00897B;
+      border: 1px solid #00695C;
+    }
+
+    .modal-error {
+      display: none;
+      background-color: var(--wa-bubble-error);
+      border: 1px solid var(--wa-error-border);
+      color: #b42318;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .modal-error.visible {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      background-color: #f0f2f5;
+      color: var(--wa-text);
+      border: 1px solid #d7dce0;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e4e7eb;
+    }
+
+    .btn-primary {
+      background-color: var(--wa-send);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--wa-send-hover);
+    }
+
+    .btn-secondary:focus-visible,
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--wa-header);
+      outline-offset: 2px;
+    }
+
+    /* Responsive móvil */
+    @media (max-width: 640px) {
+      body {
+        padding: 0;
+        background-image: none;
+        background-color: var(--wa-chat-bg);
+      }
+
+      .chat-app {
+        max-width: 100%;
+        max-height: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .chat-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .assistant-info {
+        flex: 1 1 100%;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+      }
+
+      .assistant-name {
+        font-size: 0.96rem;
+        white-space: normal;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .glosas-control {
+        flex: 1;
+        justify-content: space-between;
+        padding: 6px 12px;
+      }
+
+      .clear-chat-btn {
+        padding: 6px 11px;
+        font-size: 0.78rem;
+      }
+
+      .chat-messages {
+        padding: 14px 12px;
+      }
+
+      .bubble {
+        max-width: 88%;
+        font-size: 0.92rem;
+      }
+
+      .lsc-interpreter-wrap {
+        padding: 8px 10px 6px;
+      }
+
+      .lsc-interpreter-glass {
+        gap: 10px;
+        padding: 8px 10px;
+      }
+
+      .lsc-video-slot {
+        width: 150px;
+        padding: 6px;
+        gap: 4px;
+      }
+
+      .lsc-expand-btn {
+        top: 8px;
+        right: 8px;
+        padding: 3px 8px;
+        font-size: 0.7rem;
+      }
+
+      .lsc-interpreter-info {
+        padding-right: 0;
+        padding-top: 22px;
+      }
+
+      .lsc-interpreter-wrap.expandido .lsc-interpreter-info {
+        padding-top: 0;
+        padding-right: 82px;
+      }
+
+      .lsc-interpreter-wrap.expandido .lsc-video-slot {
+        min-height: 200px;
+      }
+
+      .lsc-play-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .lsc-video-placeholder-text {
+        font-size: 0.65rem;
+      }
+
+      .lsc-interpreter-desc {
+        font-size: 0.76rem;
+      }
+
+      .lsc-interpreter-note {
+        font-size: 0.7rem;
+      }
+
+      .discapacidad-panel {
+        padding: 9px 10px;
+      }
+
+      .categoria-btn {
+        padding: 7px 11px;
+        font-size: 0.8rem;
+      }
+
+      .quick-replies {
+        gap: 6px;
+        padding: 8px 10px 5px;
+      }
+
+      .quick-reply-btn {
+        padding: 6px 11px;
+        font-size: 0.78rem;
+      }
+
+      .chat-input-bar {
+        padding: 6px 10px 8px;
+      }
+
+      .send-button {
+        width: 42px;
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chat-app" aria-label="Chat del Asistente Certificado de Discapacidad">
+    <header class="chat-header">
+      <div class="assistant-info">
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="assistant-text">
+          <h1 class="assistant-name">Asistente Certificado de Discapacidad</h1>
+          <div class="assistant-status" id="assistant-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">En línea · Orientación en Colombia</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <label class="glosas-control" id="glosas-control" for="toggle-glosas">
+          <span class="glosas-label">Modo Glosas (LSC)</span>
+          <span class="switch">
+            <input
+              type="checkbox"
+              id="toggle-glosas"
+              role="switch"
+              aria-checked="false"
+              aria-label="Activar o desactivar Modo Glosas (LSC)"
+            >
+            <span class="slider" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <button
+          type="button"
+          class="clear-chat-btn"
+          id="clear-chat-btn"
+          title="Limpiar chat"
+          aria-label="Limpiar chat"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>Limpiar chat</span>
+        </button>
+
+        <a
+          href="panel.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="clear-chat-btn header-panel-link"
+          title="Abrir panel de estadísticas y citas"
+          aria-label="Abrir panel de estadísticas y citas en nueva pestaña"
+        >
+          <span aria-hidden="true">📊</span>
+          <span>Panel</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="mode-banner" id="mode-banner" role="status" aria-live="polite">
+      Modo Glosas (LSC) activado: las respuestas se mostrarán en glosas aproximadas a la Lengua de Señas Colombiana.
+    </div>
+
+    <aside
+      class="lsc-interpreter-wrap"
+      id="lsc-interpreter-card"
+      aria-label="Espacio de video de apoyo con intérprete de LSC"
+      aria-hidden="true"
+    >
+      <div class="lsc-interpreter-glass">
+        <button
+          type="button"
+          class="lsc-expand-btn"
+          id="lsc-expand-btn"
+          aria-expanded="false"
+          aria-label="Agrandar recuadro de intérprete LSC"
+        >
+          <span aria-hidden="true">⤢</span> Agrandar
+        </button>
+        <div class="lsc-video-slot" role="img" aria-label="Espacio reservado para video pregrabado de intérprete humano certificado en LSC">
+          <div class="lsc-play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </div>
+          <span class="lsc-video-placeholder-text">Espacio reservado para video pregrabado</span>
+        </div>
+        <div class="lsc-interpreter-info">
+          <span class="lsc-interpreter-badge">
+            <span class="lsc-badge-dot" aria-hidden="true"></span>
+            Intérprete LSC · Video de apoyo
+          </span>
+          <p class="lsc-interpreter-desc">
+            Espacio reservado para video pregrabado de intérprete humano certificado en LSC.
+          </p>
+          <p class="lsc-interpreter-note">
+            Las glosas abajo funcionan como apoyo orientativo complementario.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <section
+      class="chat-messages"
+      id="chat-messages"
+      aria-live="polite"
+      aria-label="Mensajes del chat"
+    >
+      <div class="day-divider">Hoy</div>
+
+      <div class="message-row bot">
+        <div class="bubble">
+          <div class="bubble-text">
+            <p>¡Hola! Soy el <strong>Asistente Certificado de Discapacidad</strong>.</p>
+            <p>Puedo orientarte sobre requisitos, pasos y dudas frecuentes del trámite en Colombia.</p>
+            <p>Si prefieres recibir respuestas en glosas aproximadas a Lengua de Señas Colombiana, activa el interruptor <strong>Modo Glosas (LSC)</strong> arriba.</p>
+          </div>
+          <div class="bubble-meta">
+            <button type="button" class="speak-btn" data-hablar="¡Hola! Soy el Asistente Certificado de Discapacidad. Puedo orientarte sobre requisitos, pasos y dudas frecuentes del trámite en Colombia. Si prefieres recibir respuestas en glosas aproximadas a Lengua de Señas Colombiana, activa el interruptor Modo Glosas (LSC) arriba." aria-label="Escuchar mensaje en voz alta">
+              <span aria-hidden="true">🔊</span> Escuchar
+            </button>
+            <span id="welcome-time"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div
+      class="discapacidad-panel"
+      id="discapacidad-panel"
+      role="region"
+      aria-label="Selecciona tu tipo o categoría de discapacidad"
+      aria-hidden="true"
+    >
+      <div class="discapacidad-panel-header">
+        <span class="discapacidad-panel-title">Selecciona tu categoría para orientación personalizada:</span>
+        <button
+          type="button"
+          class="discapacidad-panel-close"
+          id="discapacidad-panel-close"
+          aria-label="Cerrar selector de discapacidad"
+        >&times;</button>
+      </div>
+      <div class="discapacidad-grid" id="discapacidad-grid">
+        <button type="button" class="categoria-btn" data-categoria="Física o motora">Física o motora</button>
+        <button type="button" class="categoria-btn" data-categoria="Auditiva">Auditiva</button>
+        <button type="button" class="categoria-btn" data-categoria="Visual">Visual</button>
+        <button type="button" class="categoria-btn" data-categoria="Intelectual">Intelectual</button>
+        <button type="button" class="categoria-btn" data-categoria="Psicosocial">Psicosocial</button>
+        <button type="button" class="categoria-btn" data-categoria="Múltiple">Múltiple</button>
+        <button type="button" class="categoria-btn" data-categoria="Sordoceguera">Sordoceguera</button>
+      </div>
+    </div>
+
+    <div class="quick-replies" id="quick-replies" role="group" aria-label="Preguntas rápidas">
+      <button type="button" class="quick-reply-btn" data-pregunta="¿Qué es?">¿Qué es?</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="Requisitos">Requisitos</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="Paso a paso">Paso a paso</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="Costo y tiempos">Costo y tiempos</button>
+      <button type="button" class="quick-reply-btn" data-accion="selector-discapacidad" data-pregunta="¿Cuál es mi discapacidad?">¿Cuál es mi discapacidad?</button>
+      <button type="button" class="quick-reply-btn quick-reply-btn--blue" data-accion="cita-interprete">Cita intérprete LSC</button>
+      <button type="button" class="quick-reply-btn quick-reply-btn--legal" data-pregunta="Información importante y normativa legal vigente del Certificado de Discapacidad en Colombia">⚖️ Información importante</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="¿Falta un documento?">¿Falta un documento?</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="¿Cómo pido la cita?">¿Cómo pido la cita?</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="Vigencia del certificado">Vigencia del certificado</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="¿Dónde radicar?">¿Dónde radicar?</button>
+      <button type="button" class="quick-reply-btn" data-pregunta="Apoyos y ajustes razonables">Apoyos y ajustes razonables</button>
+    </div>
+
+    <p class="chat-privacy-note" role="note">
+      Por tu seguridad, no escribas tu número de cédula ni subas historias clínicas.
+    </p>
+
+    <form class="chat-input-bar" id="chat-form" autocomplete="off">
+      <div class="input-wrapper">
+        <textarea
+          id="user-input"
+          class="chat-input"
+          rows="1"
+          placeholder="Escribe tu pregunta aquí..."
+          aria-label="Escribe tu mensaje"
+        ></textarea>
+      </div>
+      <button
+        type="submit"
+        id="send-button"
+        class="send-button"
+        aria-label="Enviar mensaje"
+        title="Enviar mensaje"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+      </button>
+    </form>
+  </main>
+
+  <div
+    class="modal-backdrop"
+    id="cita-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cita-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="cita-modal-title">Solicitar cita con intérprete LSC</h2>
+        <button type="button" class="modal-close" id="cita-modal-close" aria-label="Cerrar formulario">&times;</button>
+      </div>
+      <form class="modal-form" id="cita-form" novalidate autocomplete="off">
+        <p class="modal-note">
+          La cita presencial con intérprete de LSC debe solicitarse con <strong>mínimo 3 días hábiles de anticipación</strong> (lunes a viernes; no se agenda el mismo día).
+        </p>
+
+        <div class="form-field">
+          <label for="cita-nombre">Nombre</label>
+          <input type="text" id="cita-nombre" placeholder="Ej. Laura Gómez" required>
+        </div>
+
+        <div class="form-field">
+          <label for="cita-telefono">Teléfono / WhatsApp</label>
+          <input type="tel" id="cita-telefono" placeholder="Ej. 300 123 4567" required>
+        </div>
+
+        <div class="form-field">
+          <label for="calendar-picker">Fecha deseada</label>
+          <input type="hidden" id="cita-fecha" required>
+          <div class="calendar-picker" id="calendar-picker" role="group" aria-label="Calendario de fechas disponibles">
+            <div class="calendar-header">
+              <button type="button" class="calendar-nav-btn" id="cal-prev-btn" aria-label="Mes anterior">&lt;</button>
+              <span class="calendar-month-label" id="cal-month-label"></span>
+              <button type="button" class="calendar-nav-btn" id="cal-next-btn" aria-label="Mes siguiente">&gt;</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>L</span>
+              <span>M</span>
+              <span>M</span>
+              <span>J</span>
+              <span>V</span>
+              <span>S</span>
+              <span class="is-sunday">D</span>
+            </div>
+            <div class="calendar-days" id="cal-days"></div>
+            <div class="calendar-selected-text" id="cal-selected-text">Ninguna fecha seleccionada</div>
+            <div class="calendar-legend" aria-label="Leyenda del calendario">
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--holiday" aria-hidden="true"></span>
+                Domingos y festivos (no disponible)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--selected" aria-hidden="true"></span>
+                Fecha seleccionada
+              </span>
+            </div>
+          </div>
+          <p class="modal-privacy">🔒 Tus datos solo se usan para coordinar el acompañamiento del intérprete de LSC.</p>
+        </div>
+
+        <div class="modal-error" id="cita-error" role="alert" aria-live="assertive"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cita-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn-primary" id="cita-submit-btn">Confirmar solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/chat";
+    const REGISTRAR_DISCAPACIDAD_URL = "/registrar-discapacidad";
+    const SOLICITAR_CITA_URL = "/solicitar-cita";
+    const FESTIVOS_URL = "/festivos";
+
+    // Respaldo local de festivos oficiales de Colombia (2026 y 2027) por si el servidor no responde.
+    const FESTIVOS_RESPALDO = {
+      "2026-01-01": "Año Nuevo",
+      "2026-01-12": "Día de los Reyes Magos",
+      "2026-03-23": "Día de San José",
+      "2026-04-02": "Jueves Santo",
+      "2026-04-03": "Viernes Santo",
+      "2026-05-01": "Día del Trabajo",
+      "2026-05-18": "Ascensión del Señor",
+      "2026-06-08": "Corpus Christi",
+      "2026-06-15": "Sagrado Corazón de Jesús",
+      "2026-06-29": "San Pedro y San Pablo",
+      "2026-07-13": "Virgen de Chiquinquirá",
+      "2026-07-20": "Día de la Independencia",
+      "2026-08-07": "Batalla de Boyacá",
+      "2026-08-17": "Asunción de la Virgen",
+      "2026-10-12": "Día de la Raza",
+      "2026-11-02": "Todos los Santos",
+      "2026-11-16": "Independencia de Cartagena",
+      "2026-12-08": "Inmaculada Concepción",
+      "2026-12-25": "Navidad",
+      "2027-01-01": "Año Nuevo",
+      "2027-01-11": "Día de los Reyes Magos",
+      "2027-03-22": "Día de San José",
+      "2027-03-25": "Jueves Santo",
+      "2027-03-26": "Viernes Santo",
+      "2027-05-01": "Día del Trabajo",
+      "2027-05-10": "Ascensión del Señor",
+      "2027-05-31": "Corpus Christi",
+      "2027-06-07": "Sagrado Corazón de Jesús",
+      "2027-07-05": "San Pedro y San Pablo",
+      "2027-07-12": "Virgen de Chiquinquirá",
+      "2027-07-20": "Día de la Independencia",
+      "2027-08-07": "Batalla de Boyacá",
+      "2027-08-16": "Asunción de la Virgen",
+      "2027-10-18": "Día de la Raza",
+      "2027-11-01": "Todos los Santos",
+      "2027-11-15": "Independencia de Cartagena",
+      "2027-12-08": "Inmaculada Concepción",
+      "2027-12-25": "Navidad"
+    };
+
+    const chatMessages = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const userInput = document.getElementById("user-input");
+    const sendButton = document.getElementById("send-button");
+    const toggleGlosas = document.getElementById("toggle-glosas");
+    const glosasControl = document.getElementById("glosas-control");
+    const modeBanner = document.getElementById("mode-banner");
+    const lscInterpreterCard = document.getElementById("lsc-interpreter-card");
+    const lscExpandBtn = document.getElementById("lsc-expand-btn");
+    const statusText = document.getElementById("status-text");
+    const suggestions = document.getElementById("suggestions");
+    const quickReplies = document.getElementById("quick-replies");
+    const clearChatBtn = document.getElementById("clear-chat-btn");
+    const welcomeTime = document.getElementById("welcome-time");
+    const citaModal = document.getElementById("cita-modal");
+    const citaModalClose = document.getElementById("cita-modal-close");
+    const citaCancelBtn = document.getElementById("cita-cancel-btn");
+    const citaForm = document.getElementById("cita-form");
+    const citaNombre = document.getElementById("cita-nombre");
+    const citaTelefono = document.getElementById("cita-telefono");
+    const citaFecha = document.getElementById("cita-fecha");
+    const calPrevBtn = document.getElementById("cal-prev-btn");
+    const calNextBtn = document.getElementById("cal-next-btn");
+    const calMonthLabel = document.getElementById("cal-month-label");
+    const calDays = document.getElementById("cal-days");
+    const calSelectedText = document.getElementById("cal-selected-text");
+    const citaError = document.getElementById("cita-error");
+    const citaSubmitBtn = document.getElementById("cita-submit-btn");
+    const discapacidadPanel = document.getElementById("discapacidad-panel");
+    const discapacidadPanelClose = document.getElementById("discapacidad-panel-close");
+    const discapacidadGrid = document.getElementById("discapacidad-grid");
+
+    const DIAS_ANTICIPACION_CITA = 3;
+    const MENSAJE_ERROR_FECHA = "La cita con intérprete de LSC debe solicitarse con mínimo 3 días hábiles de anticipación.";
+
+    let enviando = false;
+    let typingElement = null;
+    let historial = [];
+    let lscCardTimer = null;
+    let botonHablandoActual = null;
+    let festivosColombia = { ...FESTIVOS_RESPALDO };
+    let calAnioVisible = new Date().getFullYear();
+    let calMesVisible = new Date().getMonth();
+
+    function obtenerHoraActual() {
+      const ahora = new Date();
+      return ahora.toLocaleTimeString("es-CO", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function formatearFechaISO(fecha) {
+      const anio = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+      const dia = String(fecha.getDate()).padStart(2, "0");
+      return `${anio}-${mes}-${dia}`;
+    }
+
+    function esDiaHabilColombia(fecha) {
+      const diaSemana = fecha.getDay();
+      if (diaSemana === 0 || diaSemana === 6) return false;
+      const iso = formatearFechaISO(fecha);
+      return !Object.prototype.hasOwnProperty.call(festivosColombia, iso);
+    }
+
+    function obtenerFechaMinimaCita() {
+      const hoy = new Date();
+      const actual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      let diasHabilesContados = 0;
+      while (diasHabilesContados < DIAS_ANTICIPACION_CITA) {
+        actual.setDate(actual.getDate() + 1);
+        if (esDiaHabilColombia(actual)) {
+          diasHabilesContados += 1;
+        }
+      }
+      return actual;
+    }
+
+    async function cargarFestivosServidor() {
+      try {
+        const respuesta = await fetch(FESTIVOS_URL);
+        if (respuesta.ok) {
+          const datos = await respuesta.json();
+          if (datos && typeof datos === "object" && !Array.isArray(datos)) {
+            festivosColombia = datos;
+          }
+        }
+      } catch {
+        // Conserva FESTIVOS_RESPALDO si el servidor no está disponible en ese momento.
+      }
+    }
+
+    function actualizarTextoFechaSeleccionada() {
+      if (!calSelectedText) return;
+      const valor = citaFecha.value.trim();
+      const fecha = parsearFechaISO(valor);
+      if (!fecha) {
+        calSelectedText.textContent = "Ninguna fecha seleccionada";
+        return;
+      }
+      const texto = fecha.toLocaleDateString("es-CO", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      calSelectedText.textContent = `Fecha seleccionada: ${texto}`;
+    }
+
+    function renderizarCalendario() {
+      if (!calDays || !calMonthLabel) return;
+      const fechaMinima = obtenerFechaMinimaCita();
+      const seleccionado = citaFecha.value.trim();
+      const primerDiaMes = new Date(calAnioVisible, calMesVisible, 1);
+      const diasEnMes = new Date(calAnioVisible, calMesVisible + 1, 0).getDate();
+      // Convierte domingo=0..sábado=6 a lunes=0..domingo=6.
+      const offsetLunes = (primerDiaMes.getDay() + 6) % 7;
+
+      const nombreMes = primerDiaMes.toLocaleDateString("es-CO", { month: "long" });
+      const mesCapitalizado = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
+      calMonthLabel.textContent = `${mesCapitalizado} ${calAnioVisible}`;
+
+      calDays.replaceChildren();
+
+      for (let i = 0; i < offsetLunes; i += 1) {
+        const vacio = document.createElement("span");
+        vacio.className = "calendar-day-empty";
+        vacio.setAttribute("aria-hidden", "true");
+        calDays.appendChild(vacio);
+      }
+
+      for (let dia = 1; dia <= diasEnMes; dia += 1) {
+        const fechaDia = new Date(calAnioVisible, calMesVisible, dia);
+        const iso = formatearFechaISO(fechaDia);
+        const diaSemana = fechaDia.getDay();
+        const esDomingo = diaSemana === 0;
+        const esSabado = diaSemana === 6;
+        const nombreFestivo = festivosColombia[iso];
+        const esAntesDeMinima = fechaDia < fechaMinima;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "calendar-day";
+        btn.textContent = String(dia);
+
+        if (esDomingo || nombreFestivo) {
+          btn.classList.add("is-holiday");
+          btn.disabled = true;
+          const etiqueta = esDomingo && nombreFestivo
+            ? `Domingo y festivo: ${nombreFestivo}`
+            : nombreFestivo
+              ? `Festivo: ${nombreFestivo}`
+              : "Domingo (no laborable)";
+          btn.title = etiqueta;
+          btn.setAttribute("aria-label", `${dia} — ${etiqueta}`);
+        } else if (esSabado || esAntesDeMinima) {
+          btn.classList.add("is-blocked");
+          btn.disabled = true;
+          const etiqueta = esSabado
+            ? "Sábado (no laborable)"
+            : "Requiere mínimo 3 días hábiles de anticipación";
+          btn.title = etiqueta;
+          btn.setAttribute("aria-label", `${dia} — ${etiqueta}`);
+        } else {
+          btn.setAttribute("data-fecha", iso);
+          const esSel = iso === seleccionado;
+          if (esSel) {
+            btn.classList.add("is-selected");
+          }
+          btn.setAttribute("aria-pressed", String(esSel));
+          btn.setAttribute(
+            "aria-label",
+            fechaDia.toLocaleDateString("es-CO", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            })
+          );
+        }
+
+        calDays.appendChild(btn);
+      }
+
+      actualizarTextoFechaSeleccionada();
+    }
+
+    function limpiarTextoParaVoz(texto) {
+      return texto
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/^[-*•]\s+/gm, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function detenerLecturaVoz() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (botonHablandoActual) {
+        botonHablandoActual.classList.remove("leyendo");
+        botonHablandoActual.textContent = "🔊 Escuchar";
+        botonHablandoActual.setAttribute("aria-label", "Escuchar respuesta en voz alta");
+        botonHablandoActual = null;
+      }
+    }
+
+    function alternarLecturaVoz(boton, texto) {
+      if (!("speechSynthesis" in window)) {
+        alert("Tu navegador no admite lectura en voz alta.");
+        return;
+      }
+
+      if (botonHablandoActual === boton) {
+        detenerLecturaVoz();
+        return;
+      }
+
+      detenerLecturaVoz();
+      const textoLimpio = limpiarTextoParaVoz(texto);
+      if (!textoLimpio) return;
+
+      const mensajeVoz = new SpeechSynthesisUtterance(textoLimpio);
+      const voces = window.speechSynthesis.getVoices();
+      const vozPreferida =
+        voces.find((v) => v.lang.toLowerCase() === "es-co") ||
+        voces.find((v) => v.lang.toLowerCase() === "es-es") ||
+        voces.find((v) => v.lang.toLowerCase().startsWith("es"));
+      if (vozPreferida) {
+        mensajeVoz.voice = vozPreferida;
+        mensajeVoz.lang = vozPreferida.lang;
+      } else {
+        mensajeVoz.lang = "es-CO";
+      }
+      mensajeVoz.rate = 1;
+
+      boton.classList.add("leyendo");
+      boton.textContent = "⏹ Detener";
+      boton.setAttribute("aria-label", "Detener lectura en voz alta");
+      botonHablandoActual = boton;
+
+      mensajeVoz.onend = () => {
+        if (botonHablandoActual === boton) {
+          detenerLecturaVoz();
+        }
+      };
+      mensajeVoz.onerror = () => {
+        if (botonHablandoActual === boton) {
+          detenerLecturaVoz();
+        }
+      };
+
+      window.speechSynthesis.speak(mensajeVoz);
+    }
+
+    function parsearFechaISO(valor) {
+      const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+      if (!coincidencia) return null;
+      const anio = Number(coincidencia[1]);
+      const mes = Number(coincidencia[2]);
+      const dia = Number(coincidencia[3]);
+      const fecha = new Date(anio, mes - 1, dia);
+      if (
+        fecha.getFullYear() !== anio ||
+        fecha.getMonth() !== mes - 1 ||
+        fecha.getDate() !== dia
+      ) {
+        return null;
+      }
+      return fecha;
+    }
+
+    function mostrarErrorCita(mensaje) {
+      citaError.textContent = mensaje;
+      citaError.classList.add("visible");
+    }
+
+    function limpiarErrorCita() {
+      citaError.textContent = "";
+      citaError.classList.remove("visible");
+    }
+
+    async function abrirModalCita() {
+      if (enviando) return;
+      limpiarErrorCita();
+      const fechaMinima = obtenerFechaMinimaCita();
+      calAnioVisible = fechaMinima.getFullYear();
+      calMesVisible = fechaMinima.getMonth();
+      renderizarCalendario();
+      citaModal.classList.add("visible");
+      citaModal.setAttribute("aria-hidden", "false");
+      citaNombre.focus();
+      await cargarFestivosServidor();
+      const minimaActualizada = obtenerFechaMinimaCita();
+      const selActual = parsearFechaISO(citaFecha.value.trim());
+      if (selActual && (selActual < minimaActualizada || !esDiaHabilColombia(selActual))) {
+        citaFecha.value = "";
+      }
+      renderizarCalendario();
+    }
+
+    function cerrarModalCita() {
+      citaModal.classList.remove("visible");
+      citaModal.setAttribute("aria-hidden", "true");
+      limpiarErrorCita();
+    }
+
+    function construirNodosEnLinea(texto) {
+      const fragmento = document.createDocumentFragment();
+      const patron = /\*\*(.+?)\*\*|`([^`]+)`/g;
+      let ultimoIndice = 0;
+      let coincidencia;
+
+      while ((coincidencia = patron.exec(texto)) !== null) {
+        if (coincidencia.index > ultimoIndice) {
+          fragmento.appendChild(
+            document.createTextNode(texto.slice(ultimoIndice, coincidencia.index))
+          );
+        }
+
+        if (coincidencia[1] !== undefined) {
+          const strong = document.createElement("strong");
+          strong.textContent = coincidencia[1];
+          fragmento.appendChild(strong);
+        } else if (coincidencia[2] !== undefined) {
+          const code = document.createElement("code");
+          code.textContent = coincidencia[2];
+          fragmento.appendChild(code);
+        }
+
+        ultimoIndice = patron.lastIndex;
+      }
+
+      if (ultimoIndice < texto.length) {
+        fragmento.appendChild(document.createTextNode(texto.slice(ultimoIndice)));
+      }
+
+      return fragmento;
+    }
+
+    function construirContenidoMensaje(texto) {
+      const contenedor = document.createElement("div");
+      contenedor.className = "bubble-text";
+
+      const lineas = texto.replace(/\r\n/g, "\n").split("\n");
+      let listaActual = null;
+      let bloqueParrafo = [];
+
+      function cerrarParrafo() {
+        if (bloqueParrafo.length === 0) return;
+        const p = document.createElement("p");
+        bloqueParrafo.forEach((linea, indice) => {
+          if (indice > 0) {
+            p.appendChild(document.createElement("br"));
+          }
+          p.appendChild(construirNodosEnLinea(linea));
+        });
+        contenedor.appendChild(p);
+        bloqueParrafo = [];
+      }
+
+      function cerrarLista() {
+        if (listaActual) {
+          contenedor.appendChild(listaActual);
+          listaActual = null;
+        }
+      }
+
+      for (const lineaCruda of lineas) {
+        const linea = lineaCruda.trim();
+        if (!linea) {
+          cerrarParrafo();
+          cerrarLista();
+          continue;
+        }
+
+        const esVineta = /^[-*•]\s+/.test(linea);
+        if (esVineta) {
+          cerrarParrafo();
+          if (!listaActual) {
+            listaActual = document.createElement("ul");
+          }
+          const li = document.createElement("li");
+          const contenido = linea.replace(/^[-*•]\s+/, "");
+          li.appendChild(construirNodosEnLinea(contenido));
+          listaActual.appendChild(li);
+        } else {
+          cerrarLista();
+          bloqueParrafo.push(lineaCruda);
+        }
+      }
+
+      cerrarParrafo();
+      cerrarLista();
+      return contenedor;
+    }
+
+    function desplazarAlFinal() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function agregarMensaje(texto, tipo, opciones = {}) {
+      const row = document.createElement("div");
+      row.className = `message-row ${tipo === "user" ? "user" : "bot"}`;
+      if (opciones.error) {
+        row.classList.add("error");
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (opciones.glosas && tipo === "bot" && !opciones.error) {
+        const tag = document.createElement("span");
+        tag.className = "bubble-tag";
+        tag.textContent = "Glosas LSC";
+        bubble.appendChild(tag);
+      }
+
+      bubble.appendChild(construirContenidoMensaje(texto));
+
+      const meta = document.createElement("div");
+      meta.className = "bubble-meta";
+
+      if (tipo === "bot" && !opciones.error && "speechSynthesis" in window) {
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "speak-btn";
+        speakBtn.setAttribute("data-hablar", texto);
+        speakBtn.setAttribute("aria-label", "Escuchar respuesta en voz alta");
+        speakBtn.textContent = "🔊 Escuchar";
+        meta.appendChild(speakBtn);
+      }
+
+      const hora = document.createElement("span");
+      hora.textContent = obtenerHoraActual();
+      meta.appendChild(hora);
+
+      if (tipo === "user") {
+        const ticks = document.createElement("span");
+        ticks.className = "ticks";
+        ticks.setAttribute("aria-hidden", "true");
+        ticks.textContent = "✓✓";
+        meta.appendChild(ticks);
+      }
+
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+      chatMessages.appendChild(row);
+      desplazarAlFinal();
+    }
+
+    function mostrarEscribiendo() {
+      ocultarEscribiendo();
+      const row = document.createElement("div");
+      row.className = "message-row bot";
+      row.setAttribute("aria-label", "Escribiendo respuesta");
+
+      const bubble = document.createElement("div");
+      bubble.className = "typing-bubble";
+
+      const texto = document.createElement("span");
+      texto.textContent = "Escribiendo...";
+
+      const dots = document.createElement("span");
+      dots.className = "typing-dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.innerHTML = "<span></span><span></span><span></span>";
+
+      bubble.appendChild(texto);
+      bubble.appendChild(dots);
+      row.appendChild(bubble);
+
+      typingElement = row;
+      chatMessages.appendChild(row);
+      statusText.textContent = "Escribiendo...";
+      desplazarAlFinal();
+    }
+
+    function ocultarEscribiendo() {
+      if (typingElement) {
+        typingElement.remove();
+        typingElement = null;
+      }
+      statusText.textContent = toggleGlosas.checked
+        ? "En línea · Modo Glosas (LSC)"
+        : "En línea · Orientación en Colombia";
+    }
+
+    function ajustarAlturaInput() {
+      userInput.style.height = "auto";
+      userInput.style.height = `${Math.min(userInput.scrollHeight, 120)}px`;
+    }
+
+    function actualizarEstadoBoton() {
+      sendButton.disabled = enviando || userInput.value.trim().length === 0;
+      if (clearChatBtn) {
+        clearChatBtn.disabled = enviando;
+      }
+      if (quickReplies) {
+        quickReplies.querySelectorAll(".quick-reply-btn").forEach((boton) => {
+          boton.disabled = enviando;
+        });
+      }
+      if (discapacidadGrid) {
+        discapacidadGrid.querySelectorAll(".categoria-btn").forEach((boton) => {
+          boton.disabled = enviando;
+        });
+      }
+    }
+
+    function abrirPanelDiscapacidad() {
+      if (!discapacidadPanel) return;
+      discapacidadPanel.classList.add("visible");
+      discapacidadPanel.setAttribute("aria-hidden", "false");
+    }
+
+    function cerrarPanelDiscapacidad() {
+      if (!discapacidadPanel) return;
+      discapacidadPanel.classList.remove("visible");
+      discapacidadPanel.setAttribute("aria-hidden", "true");
+    }
+
+    async function registrarYConsultarDiscapacidad(categoria) {
+      if (enviando) return;
+      cerrarPanelDiscapacidad();
+
+      try {
+        await fetch(REGISTRAR_DISCAPACIDAD_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ categoria })
+        });
+      } catch {
+        // No bloquea la orientación si el registro estadístico falla temporalmente.
+      }
+
+      enviarMensaje(`Mi discapacidad es ${categoria}, ¿qué debo tener en cuenta para el certificado?`);
+    }
+
+    function limpiarChat() {
+      if (enviando) return;
+      detenerLecturaVoz();
+      ocultarEscribiendo();
+      cerrarPanelDiscapacidad();
+      historial = [];
+      const filas = chatMessages.querySelectorAll(".message-row");
+      filas.forEach((fila, indice) => {
+        if (indice > 0) {
+          fila.remove();
+        }
+      });
+      if (suggestions) {
+        suggestions.style.display = "";
+      }
+      welcomeTime.textContent = obtenerHoraActual();
+      userInput.value = "";
+      ajustarAlturaInput();
+      actualizarEstadoBoton();
+      userInput.focus();
+    }
+
+    function alternarTamanoInterprete() {
+      if (!lscInterpreterCard || !lscExpandBtn) return;
+      const expandido = lscInterpreterCard.classList.toggle("expandido");
+      lscExpandBtn.setAttribute("aria-expanded", String(expandido));
+      lscExpandBtn.setAttribute(
+        "aria-label",
+        expandido
+          ? "Reducir recuadro de intérprete LSC"
+          : "Agrandar recuadro de intérprete LSC"
+      );
+      lscExpandBtn.textContent = expandido ? "⤡ Reducir" : "⤢ Agrandar";
+    }
+
+    function actualizarTarjetaInterprete(activo) {
+      if (!lscInterpreterCard) return;
+      if (lscCardTimer) {
+        clearTimeout(lscCardTimer);
+        lscCardTimer = null;
+      }
+
+      if (activo) {
+        lscInterpreterCard.classList.add("visible");
+        lscInterpreterCard.setAttribute("aria-hidden", "false");
+        requestAnimationFrame(() => {
+          lscInterpreterCard.classList.add("animado");
+        });
+      } else {
+        lscInterpreterCard.classList.remove("animado");
+        lscInterpreterCard.setAttribute("aria-hidden", "true");
+        lscCardTimer = setTimeout(() => {
+          lscInterpreterCard.classList.remove("visible", "expandido");
+          if (lscExpandBtn) {
+            lscExpandBtn.setAttribute("aria-expanded", "false");
+            lscExpandBtn.setAttribute("aria-label", "Agrandar recuadro de intérprete LSC");
+            lscExpandBtn.textContent = "⤢ Agrandar";
+          }
+          lscCardTimer = null;
+        }, 280);
+      }
+    }
+
+    function actualizarModoGlosas() {
+      const activo = toggleGlosas.checked;
+      toggleGlosas.setAttribute("aria-checked", String(activo));
+      glosasControl.classList.toggle("activo", activo);
+      modeBanner.classList.toggle("visible", activo);
+      actualizarTarjetaInterprete(activo);
+      if (!enviando) {
+        statusText.textContent = activo
+          ? "En línea · Modo Glosas (LSC)"
+          : "En línea · Orientación en Colombia";
+      }
+    }
+
+    async function enviarMensaje(textoOverride) {
+      const textoUsuario = (typeof textoOverride === "string" ? textoOverride : userInput.value).trim();
+      if (!textoUsuario || enviando) return;
+
+      const estadoDelInterruptor = toggleGlosas.checked;
+
+      if (suggestions) {
+        suggestions.style.display = "none";
+      }
+
+      agregarMensaje(textoUsuario, "user");
+      userInput.value = "";
+      ajustarAlturaInput();
+
+      enviando = true;
+      actualizarEstadoBoton();
+      mostrarEscribiendo();
+
+      try {
+        const respuestaHTTP = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            mensaje: textoUsuario,
+            modo_glosas: estadoDelInterruptor,
+            historial: historial
+          })
+        });
+
+        let datos = null;
+        try {
+          datos = await respuestaHTTP.json();
+        } catch {
+          datos = null;
+        }
+
+        ocultarEscribiendo();
+
+        if (!respuestaHTTP.ok) {
+          const detalle = datos && datos.error
+            ? datos.error
+            : `El servidor respondió con un error (código ${respuestaHTTP.status}).`;
+          agregarMensaje(
+            `Ups, no pude completar tu consulta en este momento.\n${detalle}`,
+            "bot",
+            { error: true }
+          );
+          return;
+        }
+
+        const textoRespuesta = datos && typeof datos.respuesta === "string"
+          ? datos.respuesta.trim()
+          : "";
+
+        if (!textoRespuesta) {
+          agregarMensaje(
+            "Recibí una respuesta vacía del servidor. Por favor, intenta nuevamente.",
+            "bot",
+            { error: true }
+          );
+          return;
+        }
+
+        agregarMensaje(textoRespuesta, "bot", { glosas: estadoDelInterruptor });
+        historial.push({ rol: "usuario", texto: textoUsuario });
+        historial.push({ rol: "asistente", texto: textoRespuesta });
+      } catch {
+        ocultarEscribiendo();
+        agregarMensaje(
+          "No pude conectarme con el servidor en este momento.\n\nPor favor intenta nuevamente en unos segundos.",
+          "bot",
+          { error: true }
+        );
+      } finally {
+        enviando = false;
+        actualizarEstadoBoton();
+        userInput.focus();
+      }
+    }
+
+    // Eventos
+    welcomeTime.textContent = obtenerHoraActual();
+    actualizarModoGlosas();
+    actualizarEstadoBoton();
+
+    toggleGlosas.addEventListener("change", actualizarModoGlosas);
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      enviarMensaje();
+    });
+
+    userInput.addEventListener("input", () => {
+      ajustarAlturaInput();
+      actualizarEstadoBoton();
+    });
+
+    userInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        enviarMensaje();
+      }
+    });
+
+    if (chatMessages) {
+      chatMessages.addEventListener("click", (event) => {
+        const botonVoz = event.target.closest(".speak-btn");
+        if (!botonVoz) return;
+        const texto = botonVoz.getAttribute("data-hablar") || "";
+        alternarLecturaVoz(botonVoz, texto);
+      });
+    }
+
+    if (suggestions) {
+      suggestions.addEventListener("click", (event) => {
+        const boton = event.target.closest(".suggestion-btn");
+        if (!boton) return;
+        const pregunta = boton.getAttribute("data-pregunta");
+        if (pregunta) {
+          enviarMensaje(pregunta);
+        }
+      });
+    }
+
+    if (quickReplies) {
+      quickReplies.addEventListener("click", (event) => {
+        const boton = event.target.closest(".quick-reply-btn");
+        if (!boton) return;
+        const accion = boton.getAttribute("data-accion");
+        if (accion === "cita-interprete") {
+          cerrarPanelDiscapacidad();
+          abrirModalCita();
+          return;
+        }
+        if (accion === "selector-discapacidad") {
+          abrirPanelDiscapacidad();
+          const preguntaDiscapacidad = boton.getAttribute("data-pregunta");
+          if (preguntaDiscapacidad) {
+            enviarMensaje(preguntaDiscapacidad);
+          }
+          return;
+        }
+        const pregunta = boton.getAttribute("data-pregunta");
+        if (pregunta) {
+          cerrarPanelDiscapacidad();
+          enviarMensaje(pregunta);
+        }
+      });
+    }
+
+    if (lscExpandBtn) {
+      lscExpandBtn.addEventListener("click", alternarTamanoInterprete);
+    }
+
+    if (discapacidadPanelClose) {
+      discapacidadPanelClose.addEventListener("click", cerrarPanelDiscapacidad);
+    }
+
+    if (discapacidadGrid) {
+      discapacidadGrid.addEventListener("click", (event) => {
+        const boton = event.target.closest(".categoria-btn");
+        if (!boton) return;
+        const categoria = boton.getAttribute("data-categoria");
+        if (categoria) {
+          registrarYConsultarDiscapacidad(categoria);
+        }
+      });
+    }
+
+    if (citaModalClose) {
+      citaModalClose.addEventListener("click", cerrarModalCita);
+    }
+
+    if (citaCancelBtn) {
+      citaCancelBtn.addEventListener("click", cerrarModalCita);
+    }
+
+    if (citaModal) {
+      citaModal.addEventListener("click", (event) => {
+        if (event.target === citaModal) {
+          cerrarModalCita();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (citaModal.classList.contains("visible")) {
+          cerrarModalCita();
+        } else if (discapacidadPanel && discapacidadPanel.classList.contains("visible")) {
+          cerrarPanelDiscapacidad();
+        }
+      }
+    });
+
+    if (calPrevBtn) {
+      calPrevBtn.addEventListener("click", () => {
+        calMesVisible -= 1;
+        if (calMesVisible < 0) {
+          calMesVisible = 11;
+          calAnioVisible -= 1;
+        }
+        renderizarCalendario();
+      });
+    }
+
+    if (calNextBtn) {
+      calNextBtn.addEventListener("click", () => {
+        calMesVisible += 1;
+        if (calMesVisible > 11) {
+          calMesVisible = 0;
+          calAnioVisible += 1;
+        }
+        renderizarCalendario();
+      });
+    }
+
+    if (calDays) {
+      calDays.addEventListener("click", (event) => {
+        const botonDia = event.target.closest(".calendar-day[data-fecha]");
+        if (!botonDia || botonDia.disabled) return;
+        citaFecha.value = botonDia.getAttribute("data-fecha") || "";
+        limpiarErrorCita();
+        renderizarCalendario();
+      });
+    }
+
+    if (citaForm) {
+      citaForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        limpiarErrorCita();
+
+        const nombre = citaNombre.value.trim();
+        const telefono = citaTelefono.value.trim();
+        const fechaValor = citaFecha.value.trim();
+
+        if (!nombre) {
+          mostrarErrorCita("Por favor, ingresa tu nombre.");
+          citaNombre.focus();
+          return;
+        }
+
+        if (!telefono) {
+          mostrarErrorCita("Por favor, ingresa tu teléfono o WhatsApp.");
+          citaTelefono.focus();
+          return;
+        }
+
+        const fechaSeleccionada = parsearFechaISO(fechaValor);
+        const fechaMinima = obtenerFechaMinimaCita();
+        if (!fechaSeleccionada) {
+          mostrarErrorCita("Por favor, selecciona una fecha hábil en el calendario.");
+          return;
+        }
+        if (!esDiaHabilColombia(fechaSeleccionada)) {
+          mostrarErrorCita("No se pueden agendar citas los domingos ni días festivos en Colombia. Elige un día hábil.");
+          return;
+        }
+        if (fechaSeleccionada < fechaMinima) {
+          mostrarErrorCita(MENSAJE_ERROR_FECHA);
+          return;
+        }
+
+        if (citaSubmitBtn) {
+          citaSubmitBtn.disabled = true;
+          citaSubmitBtn.textContent = "Guardando...";
+        }
+
+        let datosRespuesta = null;
+        try {
+          const respuestaHTTP = await fetch(SOLICITAR_CITA_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              nombre,
+              telefono,
+              fecha: fechaValor
+            })
+          });
+
+          try {
+            datosRespuesta = await respuestaHTTP.json();
+          } catch {
+            datosRespuesta = null;
+          }
+
+          if (!respuestaHTTP.ok || !datosRespuesta || !datosRespuesta.ok) {
+            const mensajeError = datosRespuesta && datosRespuesta.error
+              ? datosRespuesta.error
+              : MENSAJE_ERROR_FECHA;
+            mostrarErrorCita(mensajeError);
+            citaFecha.focus();
+            return;
+          }
+        } catch {
+          mostrarErrorCita("No pude conectar con el servidor en este momento. Intenta nuevamente en unos segundos.");
+          return;
+        } finally {
+          if (citaSubmitBtn) {
+            citaSubmitBtn.disabled = false;
+            citaSubmitBtn.textContent = "Confirmar solicitud";
+          }
+        }
+
+        const radicado = datosRespuesta.radicado;
+        const fechaLegible = fechaSeleccionada.toLocaleDateString("es-CO", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+
+        const resumenSolicitud =
+          `Solicitud de cita presencial con intérprete de LSC:\n` +
+          `• **Nombre:** ${nombre}\n` +
+          `• **Teléfono/WhatsApp:** ${telefono}\n` +
+          `• **Fecha deseada:** ${fechaLegible}`;
+
+        const enGlosas = toggleGlosas.checked;
+        const confirmacion = enGlosas
+          ? `• **Cita intérprete LSC:** solicitud guardar correcto.\n` +
+            `• **Radicado:** ${radicado}.\n` +
+            `• **Nombre:** ${nombre}.\n` +
+            `• **Teléfono/WhatsApp:** ${telefono}.\n` +
+            `• **Fecha deseada:** ${fechaLegible}.\n` +
+            `• **Anticipación:** mínimo 3 días hábiles cumplir.\n` +
+            `• **Siguiente paso:** Secretaría Salud confirmar disponibilidad intérprete.\n` +
+            `(Nota: glosas aproximadas como apoyo orientativo; no reemplazan a un intérprete de LSC)`
+          : `¡Solicitud registrada con éxito, **${nombre}**!\n` +
+            `• **Número de radicado:** **${radicado}**\n` +
+            `• **Teléfono/WhatsApp:** ${telefono}\n` +
+            `• **Fecha deseada:** ${fechaLegible}\n` +
+            `• Cumple con la **anticipación mínima de 3 días hábiles** (lunes a viernes). Guarda este radicado para confirmar disponibilidad con la Secretaría de Salud de tu municipio.`;
+
+        if (suggestions) {
+          suggestions.style.display = "none";
+        }
+
+        cerrarModalCita();
+        citaForm.reset();
+        citaFecha.value = "";
+        actualizarTextoFechaSeleccionada();
+
+        agregarMensaje(resumenSolicitud, "user");
+        agregarMensaje(confirmacion, "bot", { glosas: enGlosas });
+        historial.push({ rol: "usuario", texto: resumenSolicitud });
+        historial.push({ rol: "asistente", texto: confirmacion });
+        userInput.focus();
+      });
+    }
+
+    if (clearChatBtn) {
+      clearChatBtn.addEventListener("click", limpiarChat);
+    }
+  </script>
+</body>
+</html>

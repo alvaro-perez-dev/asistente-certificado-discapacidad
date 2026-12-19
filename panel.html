@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Estadísticas y Citas · Certificado de Discapacidad</title>
+  <style>
+    :root {
+      --green-dark: #004D40;
+      --green-main: #008069;
+      --green-accent: #00a884;
+      --teal-soft: #E0F2F1;
+      --teal-border: rgba(0, 137, 123, 0.25);
+      --bg-page: #edf3f1;
+      --text-main: #111b21;
+      --text-muted: #52646c;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 10px 28px rgba(0, 77, 64, 0.1);
+      --error-bg: #fff3f2;
+      --error-border: #f5c2c0;
+      --error-text: #842029;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 168, 132, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(0, 137, 123, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(0, 128, 105, 0.1), transparent 45%);
+      padding: 20px 16px 36px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Encabezado */
+    .panel-header {
+      background-color: var(--green-main);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(0, 77, 64, 0.18);
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn-header:active {
+      transform: scale(0.98);
+    }
+
+    .btn-refresh {
+      background-color: #ffffff;
+      color: var(--green-dark);
+      border: 1px solid #ffffff;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background-color: var(--teal-soft);
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-back {
+      background-color: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-back:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: #ffffff;
+    }
+
+    .btn-header:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* Estado / Error */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .error-banner {
+      display: none;
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Tarjetas de vidrio esmerilado */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--teal-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.15;
+    }
+
+    .kpi-value--text {
+      font-size: 1.25rem;
+      padding-top: 6px;
+    }
+
+    /* Títulos de sección */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .section-header span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Gráfico de barras horizontal */
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 90px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chart-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .chart-track {
+      width: 100%;
+      height: 22px;
+      border-radius: 999px;
+      background-color: rgba(0, 128, 105, 0.1);
+      overflow: hidden;
+      border: 1px solid rgba(0, 137, 123, 0.15);
+    }
+
+    .chart-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green-main), var(--green-accent));
+      transition: width 0.45s ease;
+    }
+
+    .chart-count {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Tabla de citas */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 137, 123, 0.18);
+      background-color: rgba(255, 255, 255, 0.82);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background-color: var(--teal-soft);
+      color: var(--green-dark);
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(0, 137, 123, 0.12);
+    }
+
+    th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(224, 242, 241, 0.35);
+    }
+
+    .radicado-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #DBEAFE;
+      border: 1px solid #93C5FD;
+      color: #1E3A8A;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 16px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px 10px 28px;
+      }
+
+      .panel-header {
+        padding: 14px 16px;
+      }
+
+      .glass-card {
+        padding: 16px;
+      }
+
+      .chart-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+      }
+
+      .chart-track {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+
+      .chart-count {
+        order: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="panel-header">
+      <div class="header-title">
+        <h1>Panel de Estadísticas y Citas LSC</h1>
+        <p>Asistente Certificado de Discapacidad · Colombia (Resolución 1197 de 2024)</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header btn-refresh" id="btn-refresh">↻ Actualizar datos</button>
+        <a href="index.html" class="btn-header btn-back">← Volver al chat</a>
+      </div>
+    </header>
+
+    <div class="status-row">
+      <span id="last-updated">Cargando información...</span>
+      <span>Fuente: servidor de la aplicación</span>
+    </div>
+
+    <div class="error-banner" id="error-banner" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="Indicadores generales">
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Total de consultas</span>
+        <span class="kpi-value" id="kpi-total">0</span>
+      </article>
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Categoría más consultada</span>
+        <span class="kpi-value kpi-value--text" id="kpi-top">—</span>
+      </article>
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Citas con intérprete LSC</span>
+        <span class="kpi-value" id="kpi-citas">0</span>
+      </article>
+    </section>
+
+    <section class="glass-card" aria-labelledby="titulo-estadisticas">
+      <div class="section-header">
+        <h2 id="titulo-estadisticas">Consultas por categoría de discapacidad</h2>
+        <span id="chart-subtitle">Total acumulado: 0</span>
+      </div>
+      <div class="chart-list" id="chart-list"></div>
+    </section>
+
+    <section class="glass-card" aria-labelledby="titulo-citas">
+      <div class="section-header">
+        <h2 id="titulo-citas">Solicitudes de cita con intérprete LSC</h2>
+        <span id="citas-subtitle">Mínimo 3 días hábiles de anticipación</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Radicado</th>
+              <th>Nombre</th>
+              <th>Teléfono / WhatsApp</th>
+              <th>Fecha deseada</th>
+            </tr>
+          </thead>
+          <tbody id="citas-tbody">
+            <tr>
+              <td colspan="4" class="empty-state">Cargando citas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ESTADISTICAS_URL = "/estadisticas";
+    const CITAS_URL = "/citas";
+
+    const CATEGORIAS = [
+      "Física o motora",
+      "Auditiva",
+      "Visual",
+      "Intelectual",
+      "Psicosocial",
+      "Múltiple",
+      "Sordoceguera"
+    ];
+
+    const btnRefresh = document.getElementById("btn-refresh");
+    const lastUpdated = document.getElementById("last-updated");
+    const errorBanner = document.getElementById("error-banner");
+    const kpiTotal = document.getElementById("kpi-total");
+    const kpiTop = document.getElementById("kpi-top");
+    const kpiCitas = document.getElementById("kpi-citas");
+    const chartSubtitle = document.getElementById("chart-subtitle");
+    const chartList = document.getElementById("chart-list");
+    const citasTbody = document.getElementById("citas-tbody");
+
+    function mostrarError(mensaje) {
+      errorBanner.textContent = mensaje;
+      errorBanner.classList.add("visible");
+    }
+
+    function limpiarError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("visible");
+    }
+
+    function formatearFechaLegible(fechaISO) {
+      const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fechaISO || ""));
+      if (!partes) return String(fechaISO || "—");
+      const fecha = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+      return fecha.toLocaleDateString("es-CO", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function renderizarEstadisticas(datos) {
+      const conteos = CATEGORIAS.map((categoria) => ({
+        categoria,
+        cantidad: Number(datos && datos[categoria]) || 0
+      }));
+
+      const total = conteos.reduce((suma, item) => suma + item.cantidad, 0);
+      const maximo = Math.max(...conteos.map((item) => item.cantidad), 0);
+
+      kpiTotal.textContent = String(total);
+      chartSubtitle.textContent = `Total acumulado: ${total}`;
+
+      if (total === 0) {
+        kpiTop.textContent = "—";
+      } else {
+        const ordenada = [...conteos].sort((a, b) => b.cantidad - a.cantidad);
+        kpiTop.textContent = `${ordenada[0].categoria} (${ordenada[0].cantidad})`;
+      }
+
+      chartList.replaceChildren();
+      conteos.forEach(({ categoria, cantidad }) => {
+        const fila = document.createElement("div");
+        fila.className = "chart-row";
+
+        const etiqueta = document.createElement("span");
+        etiqueta.className = "chart-label";
+        etiqueta.textContent = categoria;
+
+        const track = document.createElement("div");
+        track.className = "chart-track";
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-label", categoria);
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", String(Math.max(total, 1)));
+        track.setAttribute("aria-valuenow", String(cantidad));
+
+        const barra = document.createElement("div");
+        barra.className = "chart-bar";
+        const ancho = maximo > 0 ? Math.max((cantidad / maximo) * 100, cantidad > 0 ? 4 : 0) : 0;
+        barra.style.width = `${ancho}%`;
+        track.appendChild(barra);
+
+        const porcentaje = total > 0 ? Math.round((cantidad / total) * 100) : 0;
+        const contador = document.createElement("span");
+        contador.className = "chart-count";
+        contador.textContent = `${cantidad} (${porcentaje}%)`;
+
+        fila.appendChild(etiqueta);
+        fila.appendChild(track);
+        fila.appendChild(contador);
+        chartList.appendChild(fila);
+      });
+    }
+
+    function renderizarCitas(citas) {
+      const lista = Array.isArray(citas) ? citas : [];
+      kpiCitas.textContent = String(lista.length);
+      citasTbody.replaceChildren();
+
+      if (lista.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "empty-state";
+        td.textContent = "Aún no hay solicitudes de cita con intérprete LSC registradas.";
+        tr.appendChild(td);
+        citasTbody.appendChild(tr);
+        return;
+      }
+
+      [...lista].reverse().forEach((cita) => {
+        const tr = document.createElement("tr");
+
+        const tdRadicado = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "radicado-badge";
+        badge.textContent = cita && cita.radicado ? cita.radicado : "—";
+        tdRadicado.appendChild(badge);
+
+        const tdNombre = document.createElement("td");
+        tdNombre.textContent = cita && cita.nombre ? cita.nombre : "—";
+
+        const tdTelefono = document.createElement("td");
+        tdTelefono.textContent = cita && cita.telefono ? cita.telefono : "—";
+
+        const tdFecha = document.createElement("td");
+        tdFecha.textContent = formatearFechaLegible(cita && cita.fecha);
+
+        tr.appendChild(tdRadicado);
+        tr.appendChild(tdNombre);
+        tr.appendChild(tdTelefono);
+        tr.appendChild(tdFecha);
+        citasTbody.appendChild(tr);
+      });
+    }
+
+    async function cargarDatos() {
+      btnRefresh.disabled = true;
+      btnRefresh.textContent = "Actualizando...";
+      limpiarError();
+
+      try {
+        const [respStats, respCitas] = await Promise.all([
+          fetch(ESTADISTICAS_URL),
+          fetch(CITAS_URL)
+        ]);
+
+        if (!respStats.ok || !respCitas.ok) {
+          throw new Error("El servidor respondió con un error al consultar los datos.");
+        }
+
+        const [estadisticas, citas] = await Promise.all([
+          respStats.json(),
+          respCitas.json()
+        ]);
+
+        renderizarEstadisticas(estadisticas);
+        renderizarCitas(citas);
+
+        const hora = new Date().toLocaleTimeString("es-CO", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        });
+        lastUpdated.textContent = `Última actualización: ${hora}`;
+      } catch {
+        mostrarError(
+          "No se pudo conectar con el servidor. Verifica que la aplicación esté activa y vuelve a pulsar «Actualizar datos»."
+        );
+        lastUpdated.textContent = "Sin conexión con el servidor";
+      } finally {
+        btnRefresh.disabled = false;
+        btnRefresh.textContent = "↻ Actualizar datos";
+      }
+    }
+
+    btnRefresh.addEventListener("click", cargarDatos);
+    cargarDatos();
+  </script>
+</body>
+</html>

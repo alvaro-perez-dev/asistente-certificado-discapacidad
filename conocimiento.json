@@ -1,0 +1,129 @@
+{
+  "tema": "Certificado de Discapacidad en Colombia",
+  "normativa_referencia": "Resolución 1197 de 2024 - Ministerio de Salud y Protección Social",
+  "que_es_y_para_que_sirve": {
+    "definicion": "Es el documento público, personal e intransferible que acredita a una persona con discapacidad tras una valoración clínica multidisciplinaria, e incorpora su información en el Registro de Localización y Caracterización de Personas con Discapacidad (RLCPD).",
+    "para_que_sirve": [
+      "Acreditar oficialmente a la persona con discapacidad ante entidades públicas y privadas en Colombia.",
+      "Facilitar el acceso a programas sociales, oferta institucional del Estado y políticas de inclusión educativa, laboral y cultural.",
+      "Servir de soporte para trámites administrativos, subsidios, ajustes razonables o exenciones que exijan certificación oficial según la normativa vigente de cada entidad."
+    ]
+  },
+  "requisitos_y_documentos": {
+    "afiliacion_salud": "Estar afiliado al Sistema General de Seguridad Social en Salud (régimen contributivo o subsidiado).",
+    "documentos_necesarios": [
+      "Documento de identidad vigente del solicitante (cédula de ciudadanía, tarjeta de identidad, registro civil o documento válido equivalente).",
+      "Si el trámite lo realiza un tercero, documento de identidad del representante legal, cuidador o persona de apoyo y soporte que acredite dicha calidad cuando corresponda.",
+      "Copia de la historia clínica actualizada emitida por el médico tratante de la EPS o IPS, que contenga el diagnóstico principal y relacionados bajo la clasificación CIE-10.",
+      "Exámenes, conceptos médicos o soportes complementarios que respalden la condición de salud y la necesidad de productos de apoyo, si se tienen.",
+      "Datos de contacto actualizados (dirección de residencia en el municipio o distrito, teléfono y correo electrónico) e indicación de los apoyos o ajustes razonables necesarios para asistir a la cita."
+    ]
+  },
+  "paso_a_paso": [
+    {
+      "paso": 1,
+      "titulo": "Valoración y obtención de la historia clínica en la EPS",
+      "descripcion": "Solicita una cita con tu médico tratante en la IPS de tu EPS para que registre en la historia clínica el diagnóstico CIE-10 asociado a tu condición de salud. Pide copia de la historia clínica y los soportes médicos."
+    },
+    {
+      "paso": 2,
+      "titulo": "Solicitud ante la Secretaría de Salud",
+      "descripcion": "Presenta la solicitud de orden para valoración de discapacidad ante la Secretaría de Salud del municipio o distrito donde resides (de forma presencial o por los canales digitales habilitados), adjuntando tu documento de identidad y la historia clínica con diagnóstico CIE-10."
+    },
+    {
+      "paso": 3,
+      "titulo": "Asignación de cita con equipo multidisciplinario",
+      "descripcion": "Con la orden emitida por la Secretaría de Salud, la IPS autorizada te programará una cita de valoración con un equipo multidisciplinario (conformado por un médico y otros dos profesionales de salud de áreas como fisioterapia, terapia ocupacional, fonoaudiología, psicología, enfermería, optometría o trabajo social)."
+    },
+    {
+      "paso": 4,
+      "titulo": "Valoración clínica bajo enfoque CIF",
+      "descripcion": "El equipo multidisciplinario evalúa a la persona con base en la Clasificación Internacional del Funcionamiento, de la Discapacidad y de la Salud (CIF), revisando funciones corporales, limitaciones en actividades y restricciones en la participación."
+    },
+    {
+      "paso": 5,
+      "titulo": "Entrega del certificado y registro en el RLCPD",
+      "descripcion": "Si la valoración confirma que se trata de una persona con discapacidad, el equipo emite el Certificado de Discapacidad de manera inmediata al finalizar la cita y registra los datos en el RLCPD del Ministerio de Salud."
+    }
+  ],
+  "costo_y_tiempos": {
+    "costo": "El trámite es 100% gratuito en todas sus etapas. Ninguna entidad, IPS o intermediario puede cobrar dinero por la solicitud, la valoración multidisciplinaria ni la entrega del certificado.",
+    "tiempos_aproximados": {
+      "verificacion_documentos_secretaria": "Hasta 4 días hábiles para verificar documentos en la Secretaría de Salud.",
+      "generacion_orden_secretaria": "1 día hábil para generar la orden de valoración.",
+      "notificacion_ips": "1 día hábil para notificar a la IPS autorizada.",
+      "programacion_cita_ips": "Hasta 10 días hábiles para que la IPS programe y realice la valoración (aproximadamente 16 a 17 días hábiles en total).",
+      "entrega_certificado": "Inmediata al finalizar la valoración multidisciplinaria, si cumple con los criterios establecidos.",
+      "nota": "Los tiempos pueden variar según la disponibilidad de agenda y capacidad operativa de cada municipio o distrito."
+    }
+  },
+  "donde_consultar_y_que_hacer_si_falta_documento": {
+    "si_falta_historia_clinica_o_cie10": [
+      "Si no tienes la historia clínica o esta no incluye el diagnóstico CIE-10 claro, debes pedir primero una cita médica en tu EPS o IPS para que el médico tratante la actualice y te entregue la copia formal.",
+      "Si te falta algún soporte diagnóstico reciente, solicita en tu EPS la copia de tus últimas evoluciones médicas o resultados de exámenes previos.",
+      "Si te falta el documento de identidad por pérdida o trámite pendiente, consulta en la Registraduría Nacional del Estado Civil antes de radicar la solicitud, o pregunta en la Secretaría de Salud qué documento provisional aceptan en tu caso."
+    ],
+    "donde_consultar": [
+      "Secretaría de Salud de tu municipio o distrito de residencia (oficina de atención al ciudadano o portal web territorial).",
+      "Canales de atención al usuario de tu EPS para solicitar copia de historia clínica o citas médicas previas.",
+      "Página web oficial del Ministerio de Salud y Protección Social (www.minsalud.gov.co) en la sección de discapacidad y RLCPD.",
+      "Enlace municipal de discapacidad o Personería Municipal si requieres orientación ciudadana o acompañamiento ante demoras."
+    ]
+  },
+  "categorias_discapacidad": {
+    "aclaracion": "En Colombia se evalúan siete categorías de discapacidad para orientar a cada persona con discapacidad a identificar su caso. La categoría oficial siempre la determina el equipo multidisciplinario durante la valoración clínica bajo el enfoque CIF.",
+    "categorias": [
+      {
+        "nombre": "Física o motora",
+        "descripcion": "Relacionada con limitaciones en la movilidad, postura, coordinación o uso de extremidades que pueden dificultar desplazarse o realizar actividades físicas cotidianas."
+      },
+      {
+        "nombre": "Auditiva (sorda o con baja audición)",
+        "descripcion": "Aplica cuando la persona con discapacidad presenta pérdida total o parcial de la audición en uno o ambos oídos, lo que puede implicar uso de Lengua de Señas Colombiana (LSC), lectura labial o apoyos auditivos."
+      },
+      {
+        "nombre": "Visual (ciega o con baja visión)",
+        "descripcion": "Aplica cuando la persona con discapacidad presenta ceguera o disminución significativa de la visión que no se corrige completamente con gafas o lentes convencionales."
+      },
+      {
+        "nombre": "Intelectual",
+        "descripcion": "Caracterizada por limitaciones significativas en el funcionamiento intelectual y en habilidades adaptativas necesarias para la vida diaria, el aprendizaje o la autonomía."
+      },
+      {
+        "nombre": "Psicosocial (mental)",
+        "descripcion": "Derivada de alteraciones en el pensamiento, la percepción, las emociones o el comportamiento que afectan la participación plena de la persona con discapacidad en su entorno."
+      },
+      {
+        "nombre": "Múltiple",
+        "descripcion": "Se presenta cuando en una misma persona con discapacidad coexisten dos o más tipos de discapacidad (por ejemplo, física e intelectual, o visual y motora)."
+      },
+      {
+        "nombre": "Sordoceguera",
+        "descripcion": "Condición única que combina limitaciones auditivas y visuales en distintos grados, por lo que requiere apoyos especializados de comunicación, orientación y movilidad."
+      }
+    ]
+  },
+  "cita_interprete_lsc": {
+    "disponibilidad": "La persona con discapacidad auditiva o usuaria de Lengua de Señas Colombiana (LSC) puede solicitar el acompañamiento de un intérprete de LSC para su atención presencial.",
+    "anticipacion_minima": "No se puede agendar para el mismo día. La solicitud debe realizarse con un mínimo de 3 días hábiles de anticipación para coordinar y confirmar la disponibilidad del intérprete.",
+    "datos_recomendados": [
+      "Nombre completo de la persona con discapacidad.",
+      "Número de teléfono o WhatsApp de contacto.",
+      "Fecha deseada para la atención presencial (mínimo 3 días hábiles antes)."
+    ]
+  },
+  "informacion_importante_normativa": {
+    "norma_vigente": "Resolución 1197 de 2024 del Ministerio de Salud y Protección Social (deroga la Resolución 1239 de 2022).",
+    "vigencia_real_mito_vs_realidad": "Los certificados antiguos (incluidos los expedidos antes del 21 de julio de 2022) siguen vigentes y no vencen el 31 de diciembre de 2026. Solo se actualizan cuando el menor de edad cumple 6 o 18 años, o cuando el médico tratante determina un cambio en la condición de salud de la persona con discapacidad.",
+    "plazos_maximos_dias_habiles": [
+      "4 días hábiles para verificar documentos en la Secretaría de Salud.",
+      "1 día hábil para generar la orden de valoración.",
+      "1 día hábil para notificar a la IPS autorizada.",
+      "Hasta 10 días hábiles para que la IPS programe y realice la valoración.",
+      "Aproximadamente 16 a 17 días hábiles en total."
+    ],
+    "modalidades_valoracion": "La valoración multidisciplinaria puede realizarse en modalidad institucional, domiciliaria o por telemedicina, según lo defina el médico tratante.",
+    "segunda_opinion": "Si la persona con discapacidad no está de acuerdo con el resultado de la valoración, tiene derecho a solicitar una segunda opinión.",
+    "limite_de_uso_y_gratuidad": "El trámite es 100% gratuito en todas sus etapas. El Certificado de Discapacidad no sirve para reclamar prestaciones económicas ni asistenciales, ni para calificar pérdida de capacidad laboral."
+  }
+}
