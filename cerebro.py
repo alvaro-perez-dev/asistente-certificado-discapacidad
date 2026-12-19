@@ -1,17 +1,22 @@
+import hmac
 import json
 import os
 import threading
 import time
 from datetime import date, datetime, timedelta
+from functools import wraps
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 from flask_cors import CORS
 from google import genai
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(dotenv_path=BASE_DIR / ".env")
+
+PANEL_USER = os.getenv("PANEL_USER", "admin")
+PANEL_PASSWORD = os.getenv("PANEL_PASSWORD", "")
 
 # Modelo actual recomendado (reemplaza al modelo legado gemini-2.5-flash).
 MODELO_GEMINI = "gemini-3.5-flash-lite"
@@ -363,6 +368,45 @@ def construir_input_gemini(mensaje: str, historial: list):
     return pasos
 
 
+def requiere_auth_panel():
+    """Valida HTTP Basic Auth para el panel administrativo."""
+    if not PANEL_PASSWORD:
+        return Response("Configura PANEL_PASSWORD en el entorno", 403)
+    auth = request.authorization
+    if auth is None or auth.type != "basic":
+        return Response(
+            "Acceso restringido",
+            401,
+            {"WWW-Authenticate": 'Basic realm="Panel Administrativo"'},
+        )
+    usuario_ok = hmac.compare_digest(
+        (auth.username or "").encode("utf-8"),
+        PANEL_USER.encode("utf-8"),
+    )
+    clave_ok = hmac.compare_digest(
+        (auth.password or "").encode("utf-8"),
+        PANEL_PASSWORD.encode("utf-8"),
+    )
+    if not (usuario_ok and clave_ok):
+        return Response(
+            "Acceso restringido",
+            401,
+            {"WWW-Authenticate": 'Basic realm="Panel Administrativo"'},
+        )
+    return None
+
+
+def requiere_admin(fn):
+    """Decorador que protege rutas administrativas con HTTP Basic Auth."""
+    @wraps(fn)
+    def envoltura(*args, **kwargs):
+        respuesta_error = requiere_auth_panel()
+        if respuesta_error is not None:
+            return respuesta_error
+        return fn(*args, **kwargs)
+    return envoltura
+
+
 @app.get("/")
 @app.get("/index.html")
 def inicio():
@@ -372,6 +416,7 @@ def inicio():
 
 @app.route("/panel")
 @app.get("/panel.html")
+@requiere_admin
 def panel():
     """Sirve el panel administrativo de estadísticas y citas."""
     return send_from_directory(BASE_DIR, "panel.html")
@@ -478,6 +523,7 @@ def registrar_discapacidad():
 
 
 @app.get("/estadisticas")
+@requiere_admin
 def obtener_estadisticas():
     """Devuelve el contenido actual de estadisticas.json."""
     with _lock_estadisticas:
@@ -570,6 +616,7 @@ def solicitar_cita():
 
 
 @app.get("/citas")
+@requiere_admin
 def obtener_citas():
     """Devuelve la lista de citas de intérprete LSC guardadas en citas_interprete.json."""
     with _lock_citas:
